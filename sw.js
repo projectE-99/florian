@@ -1,10 +1,13 @@
 // Offline-Speicher für den Florian Prüfungstrainer.
-// Bei jeder neuen App-Version die Versionsnummer erhöhen.
-const CACHE = "florian-v2";
+// Die Versionsnummer kommt aus APP_VERSION in index.html.
+const CACHE = "florian-v3";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-512.png"];
 
+// Beim Installieren immer frisch vom Server laden, nie aus dem Browser-Zwischenspeicher.
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE)
+    .then(c => c.addAll(FILES.map(u => new Request(u, { cache: "reload" }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
@@ -20,7 +23,7 @@ self.addEventListener("fetch", e => {
   const key = req.mode === "navigate" ? "./index.html" : req;
   e.respondWith(caches.open(CACHE).then(async cache => {
     const cached = await cache.match(key);
-    const update = fetch(req).then(res => {
+    const update = fetch(req.url, { cache: "no-cache" }).then(res => {
       if (res.ok) cache.put(key, res.clone());
       return res;
     }).catch(() => cached);

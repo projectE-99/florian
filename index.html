@@ -145,6 +145,8 @@ label.field select,label.field input,label.field textarea{color:var(--fg)}
 <div class="dock" id="dock" hidden><div class="wrap" id="dockInner"></div></div>
 
 <script>
+const APP_VERSION = "3";
+
 /* ---------- Beispielkatalog (wird durch eigene Kataloge ergänzt) ---------- */
 const SAMPLE = {
   id: "beispiel",
@@ -270,7 +272,8 @@ function renderHome(){
         <label class="setting" for="sMin"><span>Zeitlimit in Minuten</span><input id="sMin" type="number" inputmode="numeric" min="0" max="240" value="${settings.minutes}"></label>
       </div>
       <div class="secfoot">0 Minuten bedeutet ohne Zeitlimit.</div>
-    </section>`;
+    </section>
+    <p class="secfoot" style="text-align:center">Version ${APP_VERSION}</p>`;
   const sel = $("#catSel"); if(sel) sel.onchange = e => { activeId = e.target.value; store.set("active", activeId); renderHome(); };
   $("#tLearn").onclick = () => {
     const order = {falsch:0, neu:1, einmal:2, gelernt:3};
@@ -562,7 +565,20 @@ function boot(){
 }
 boot();
 if("serviceWorker" in navigator){
-  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+  // Neue Version aktiv geworden: einmal neu laden, damit sie sofort sichtbar ist.
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if(hadController && !reloaded){ reloaded = true; location.reload(); }
+  });
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
+      // iOS holt Apps oft nur aus dem Hintergrund zurück: dann auch nach Updates suchen.
+      document.addEventListener("visibilitychange", () => {
+        if(document.visibilityState === "visible") reg.update().catch(() => {});
+      });
+    }).catch(() => {});
+  });
 }
 </script>
 </body>
