@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Florian Prüfungstrainer</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Florian">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F9F9F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161618" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+
+<style>
+html{padding-top:env(safe-area-inset-top,0px)}
+body{margin:0}
+[hidden]{display:none!important}
+img{max-width:100%}
+/* Layout: iOS grouped-list app: translucent navigation bar, large title, inset grouped sections, translucent bottom toolbar */
+:root{
+  --bg:#F2F2F7; --surface:#FFFFFF; --fill:#E9E9EB; --fg:#000000; --muted:#8A8A8E; --line:#C6C6C8;
+  --accent:#D70015; --accent-ink:#FFFFFF; --accent-soft:#FDE8EA;
+  --ok:#248A3D; --ok-soft:#E5F6E9; --warn:#C93400; --warn-soft:#FFF1E0; --bad:#D70015; --bad-soft:#FDE8EA;
+  --new:#D1D1D6; --bar:rgba(249,249,249,.86);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#000000; --surface:#1C1C1E; --fill:#2C2C2E; --fg:#FFFFFF; --muted:#8D8D93; --line:#38383A;
+  --accent:#FF453A; --accent-ink:#FFFFFF; --accent-soft:#3A1614;
+  --ok:#30D158; --ok-soft:#0F2E18; --warn:#FF9F0A; --warn-soft:#33240A; --bad:#FF453A; --bad-soft:#3A1614;
+  --new:#3A3A3C; --bar:rgba(22,22,24,.84); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#000000; --surface:#1C1C1E; --fill:#2C2C2E; --fg:#FFFFFF; --muted:#8D8D93; --line:#38383A;
+  --accent:#FF453A; --accent-ink:#FFFFFF; --accent-soft:#3A1614;
+  --ok:#30D158; --ok-soft:#0F2E18; --warn:#FF9F0A; --warn-soft:#33240A; --bad:#FF453A; --bad-soft:#3A1614;
+  --new:#3A3A3C; --bar:rgba(22,22,24,.84); color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--fg)}
+body{font-family:var(--font);font-size:17px;line-height:1.35;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--line)}
+header.bar .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:44px}
+header.bar h1{grid-area:1/2;font:600 17px var(--font);margin:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
+#homeBtn{grid-area:1/1;justify-self:start;display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--accent);font:400 17px var(--font);padding:10px 0;cursor:pointer}
+#homeBtn::before{content:"";width:10px;height:10px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);border-radius:1px;margin-left:3px}
+main{padding-block:8px 120px;display:flex;flex-direction:column;gap:22px}
+.largetitle{font:700 34px/1.15 var(--display);letter-spacing:.01em;margin:6px 0 -6px}
+h2{font:700 22px/1.2 var(--display);margin:0;text-wrap:balance}
+.eyebrow,.sechead{font-size:13px;font-weight:400;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.sechead{padding:0 16px 7px}
+.secfoot{font-size:13px;color:var(--muted);padding:7px 16px 0}
+.card{background:var(--surface);border-radius:10px;padding:16px}
+.list{background:var(--surface);border-radius:10px;overflow:hidden}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.small{font-size:15px}
+select,input[type=number],input[type=text],textarea{font:inherit;color:var(--fg);background:var(--fill);border:0;border-radius:10px;padding:11px 12px;width:100%}
+input[type=file]{font-size:15px;color:var(--muted)}
+textarea{min-height:140px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border:0;border-radius:12px;padding:12px 16px;font:600 17px var(--font);cursor:pointer;background:var(--accent);color:var(--accent-ink);text-align:center}
+.btn.secondary{background:var(--fill);color:var(--accent)}
+.btn.ghost{background:transparent;color:var(--accent);min-height:0;padding:8px;font-weight:400}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.opt:focus-visible,.tile:focus-visible,.cat:focus-visible,#homeBtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--surface);border:0;border-radius:12px;padding:14px 16px;text-align:left;cursor:pointer;color:var(--fg);font:inherit;display:flex;flex-direction:column;gap:3px;min-width:0;min-height:84px;justify-content:flex-end}
+.tile b{font:600 17px var(--font)}
+.tile span{font-size:13px;color:var(--muted)}
+.tile.primary{background:var(--accent);color:var(--accent-ink)}
+.tile.primary span{color:inherit;opacity:.85}
+.tile:disabled{opacity:.5;cursor:default}
+.meter{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--new)}
+.meter i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--c)}
+.big{font:700 48px/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.cat{position:relative;display:flex;flex-direction:column;gap:7px;padding:11px 38px 12px 16px;cursor:pointer;background:none;border:0;color:inherit;font:inherit;text-align:left;width:100%}
+.cat+.cat::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--line)}
+.cat::after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;border-right:2px solid var(--new);border-top:2px solid var(--new);transform:translateY(-50%) rotate(45deg)}
+.cat:active,.opt:active:not(:disabled),.setting:active{background:var(--fill)}
+.cat .row{justify-content:space-between;flex-wrap:nowrap}
+.cat .name{min-width:0}
+.cat .count{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cat .meter{height:4px}
+.setting{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:4px 16px}
+.setting+.setting::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--line)}
+.setting input{width:90px;text-align:right;background:transparent;padding:8px 0;color:var(--muted)}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.qtext{font:600 20px/1.3 var(--display)}
+.hint{font-size:15px;color:var(--muted)}
+.opts{background:var(--surface);border-radius:10px;overflow:hidden}
+.opt{position:relative;display:flex;gap:14px;align-items:center;background:transparent;border:0;padding:13px 16px;min-height:52px;cursor:pointer;text-align:left;font:inherit;color:var(--fg);width:100%}
+.opt+.opt::before{content:"";position:absolute;top:0;left:56px;right:0;border-top:.5px solid var(--line)}
+.opt .box{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--new);display:grid;place-items:center;font:600 13px var(--font);color:var(--muted)}
+.opts.multi .opt .box{border-radius:7px}
+.opt.sel .box{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.opt:disabled{color:var(--fg);opacity:1;cursor:default}
+.opt.right{background:var(--ok-soft)}
+.opt.right .box{border-color:var(--ok);color:var(--ok)}
+.opt.right.sel .box{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong.sel{background:var(--bad-soft)}
+.opt.wrong.sel .box{background:var(--bad);border-color:var(--bad);color:#fff}
+.feedback{border-radius:10px;padding:12px 16px;font-size:15px;line-height:1.4;background:var(--surface)}
+.feedback b{display:block;font-size:17px;margin-bottom:2px}
+.feedback.ok b{color:var(--ok)}
+.feedback.bad b{color:var(--bad)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.dock .wrap{display:flex;gap:10px;padding-block:10px}
+.dock .btn{flex:1}
+.dock .btn.narrow{flex:0 0 auto;width:auto;padding-inline:20px}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.new{background:var(--fill);color:var(--muted)}
+.pill.accent{background:var(--accent-soft);color:var(--accent)}
+.grid-nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.grid-nav button{border:0;background:var(--fill);color:var(--fg);border-radius:8px;padding:9px 0;font:600 15px var(--font);font-variant-numeric:tabular-nums;cursor:pointer}
+.grid-nav button.done{background:var(--accent-soft);color:var(--accent)}
+.grid-nav button.cur{box-shadow:inset 0 0 0 2px var(--accent)}
+.grid-nav button.r{background:var(--ok-soft);color:var(--ok)}
+.grid-nav button.f{background:var(--bad-soft);color:var(--bad)}
+.verdict{text-align:center;padding-block:24px}
+.verdict .big{font-size:56px}
+.notice{background:var(--warn-soft);border-radius:10px;padding:12px 16px;font-size:15px;line-height:1.4}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:var(--fg);padding:12px 18px;border-radius:14px;font-weight:600;font-size:15px;z-index:20;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.18)}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.85em;background:var(--fill);padding:1px 5px;border-radius:5px}
+.review{display:flex;flex-direction:column;gap:5px;padding:12px 0;border-top:.5px solid var(--line)}
+.review:first-child{border-top:0}
+label.field{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--muted);min-width:0;flex:1}
+label.field select,label.field input,label.field textarea{color:var(--fg)}
+@media (prefers-reduced-motion:no-preference){.btn,.tile{transition:transform .12s,opacity .12s}.btn:active,.tile:active{transform:scale(.97)}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><button id="homeBtn" type="button" hidden>Übersicht</button><h1 id="title"></h1></div></header>
+<main class="wrap" id="app"></main>
+<div class="dock" id="dock" hidden><div class="wrap" id="dockInner"></div></div>
+
+<script>
+/* ---------- Beispielkatalog (wird durch eigene Kataloge ergänzt) ---------- */
+const SAMPLE = {
+  id: "beispiel",
+  name: "Beispielfragen Grundausbildung",
+  beispiel: true,
+  builtin: true,
+  fragen: [
+    {id:"b1",kat:"Rechtsgrundlagen",frage:"Welche Feuerwehr-Dienstvorschrift regelt den Atemschutz?",antworten:["FwDV 3","FwDV 7","FwDV 10","FwDV 500"],richtig:[1],erklaerung:"Die FwDV 7 heißt „Atemschutz“. FwDV 3: Einheiten im Lösch- und Hilfeleistungseinsatz, FwDV 10: Tragbare Leitern, FwDV 500: Einheiten im ABC-Einsatz."},
+    {id:"b2",kat:"Rechtsgrundlagen",frage:"Welche Dienstvorschrift beschreibt die Einheiten im Lösch- und Hilfeleistungseinsatz?",antworten:["FwDV 1","FwDV 3","FwDV 7","FwDV 100"],richtig:[1],erklaerung:"FwDV 3. Die FwDV 1 behandelt Grundtätigkeiten, die FwDV 100 Führung und Leitung im Einsatz."},
+    {id:"b3",kat:"Brennen und Löschen",frage:"Welche Voraussetzungen müssen für eine Verbrennung erfüllt sein?",antworten:["Brennbarer Stoff","Sauerstoff","Zündtemperatur","Wasserdampf","Richtiges Mengenverhältnis"],richtig:[0,1,2,4],erklaerung:"Für eine Verbrennung braucht es einen brennbaren Stoff, Sauerstoff, die nötige Zündtemperatur und das richtige Mengenverhältnis."},
+    {id:"b4",kat:"Brennen und Löschen",frage:"Zu welcher Brandklasse gehören Brände von Speisefetten und -ölen in Frittiergeräten?",antworten:["Brandklasse A","Brandklasse B","Brandklasse D","Brandklasse F"],richtig:[3],erklaerung:"Brandklasse F umfasst Speiseöl- und Speisefettbrände."},
+    {id:"b5",kat:"Brennen und Löschen",frage:"Welche Brandklasse umfasst Brände von Gasen?",antworten:["Brandklasse A","Brandklasse B","Brandklasse C","Brandklasse D"],richtig:[2],erklaerung:"Brandklasse C: Gase, z. B. Methan, Propan, Wasserstoff. A: feste glutbildende Stoffe, B: flüssige oder flüssig werdende Stoffe, D: Metalle."},
+    {id:"b6",kat:"Brennen und Löschen",frage:"Welche Löschwirkung steht bei Wasser im Vordergrund?",antworten:["Ersticken","Abkühlen","Inhibition (antikatalytische Wirkung)","Abmagern"],richtig:[1],erklaerung:"Wasser löscht vor allem durch Abkühlen, weil es beim Erwärmen und Verdampfen viel Wärme aufnimmt."},
+    {id:"b7",kat:"Brennen und Löschen",frage:"Warum darf ein brennender Fettbrand nicht mit Wasser gelöscht werden?",antworten:["Wasser verdampft schlagartig und reißt brennendes Fett mit (Fettexplosion)","Wasser leitet Strom","Fett ist schwerer als Wasser","Wasser reagiert chemisch mit Fett zu einem giftigen Gas"],richtig:[0],erklaerung:"Das Wasser sinkt unter das heiße Fett, verdampft schlagartig und schleudert brennendes Fett als Feuerball heraus."},
+    {id:"b8",kat:"Gefahren an der Einsatzstelle",frage:"Welche Gefahren gehören zum Gefahrenschema AAAA-C-EEEE?",antworten:["Atemgifte","Einsturz","Elektrizität","Erschöpfung","Aufprall"],richtig:[0,1,2],erklaerung:"AAAA: Atemgifte, Angstreaktion, Ausbreitung, Atomare Gefahren. C: Chemische Stoffe. EEEE: Erkrankung/Verletzung, Explosion, Einsturz, Elektrizität."},
+    {id:"b9",kat:"Fahrzeugkunde",frage:"Wofür steht die Abkürzung HLF?",antworten:["Hilfslöschfahrzeug","Hilfeleistungslöschgruppenfahrzeug","Hauptlöschfahrzeug","Hochleistungsfahrzeug"],richtig:[1],erklaerung:"HLF = Hilfeleistungslöschgruppenfahrzeug, z. B. HLF 10 oder HLF 20."},
+    {id:"b10",kat:"Taktik",frage:"Welche Stärke hat eine Gruppe nach FwDV 3?",antworten:["1/5/6","1/8/9","1/2/3","0/2/2"],richtig:[1],erklaerung:"1 Gruppenführer, 8 Mannschaft, 9 gesamt. Die Staffel hat die Stärke 1/5/6."},
+    {id:"b11",kat:"Taktik",frage:"Welche Funktionen gehören zur Gruppe nach FwDV 3?",antworten:["Angriffstrupp","Wassertrupp","Schlauchtrupp","Melder","Rettungstrupp"],richtig:[0,1,2,3],erklaerung:"Zur Gruppe gehören Gruppenführer, Maschinist, Melder, Angriffstrupp, Wassertrupp und Schlauchtrupp."},
+    {id:"b12",kat:"Gerätekunde",frage:"Welchen Durchmesser hat ein B-Druckschlauch?",antworten:["42 mm","52 mm","75 mm","110 mm"],richtig:[2],erklaerung:"B-Schlauch: 75 mm. C: 42 oder 52 mm, A: 110 mm, D: 25 mm."},
+    {id:"b13",kat:"Gerätekunde",frage:"Welche Durchmesser gibt es bei C-Druckschläuchen?",antworten:["25 mm","42 mm","52 mm","75 mm"],richtig:[1,2],erklaerung:"C-Schläuche gibt es als C 42 und C 52."},
+    {id:"b14",kat:"Atemschutz",frage:"Wie viel Atemluft muss ein Atemschutztrupp für den Rückweg mindestens einplanen?",antworten:["Die gleiche Menge wie für den Hinweg","Das Doppelte der Luftmenge des Hinwegs","Ein Drittel des Flascheninhalts, unabhängig vom Hinweg","Keine, das Warnsignal reicht aus"],richtig:[1],erklaerung:"Für den Rückweg wird mindestens die doppelte Luftmenge eingeplant, die für den Hinweg verbraucht wurde."},
+    {id:"b15",kat:"Atemschutz",frage:"Wie hoch ist der Sauerstoffanteil der normalen Umgebungsluft etwa?",antworten:["17 %","21 %","35 %","78 %"],richtig:[1],erklaerung:"Luft enthält rund 21 % Sauerstoff und rund 78 % Stickstoff."},
+    {id:"b16",kat:"Erste Hilfe",frage:"In welchem Verhältnis werden bei Erwachsenen Herzdruckmassage und Beatmung durchgeführt?",antworten:["15 : 2","30 : 2","30 : 5","5 : 1"],richtig:[1],erklaerung:"30 Thoraxkompressionen, dann 2 Beatmungen. Frequenz 100 bis 120 pro Minute, Drucktiefe 5 bis 6 cm."},
+    {id:"b17",kat:"Erste Hilfe",frage:"Was tun Sie bei einer bewusstlosen Person mit normaler Atmung?",antworten:["Stabile Seitenlage","Herzdruckmassage beginnen","Person aufsetzen","Etwas zu trinken geben"],richtig:[0],erklaerung:"Bewusstlos mit normaler Atmung: stabile Seitenlage, Notruf, Atmung regelmäßig kontrollieren."},
+    {id:"b18",kat:"Funk und Notruf",frage:"Unter welcher Nummer erreicht man europaweit Feuerwehr und Rettungsdienst?",antworten:["110","112","116 117","19222"],richtig:[1],erklaerung:"112 ist der europäische Notruf. 110: Polizei, 116 117: ärztlicher Bereitschaftsdienst."},
+    {id:"b19",kat:"Funk und Notruf",frage:"Welcher Funkrufname steht im BOS-Funk für die Feuerwehr?",antworten:["Florian","Heros","Rotkreuz","Akkon"],richtig:[0],erklaerung:"Florian: Feuerwehr. Heros: THW, Rotkreuz: DRK, Akkon: Johanniter."}
+  ]
+};
+
+/* ---------- Speicher ---------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("fw."+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("fw."+k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+};
+let catalogs = store.get("catalogs", []);
+let activeId = store.get("active", "gf-basis");
+let progress = store.get("progress", {});
+let settings = Object.assign({examCount:30, passPct:80, minutes:0}, store.get("settings", {}));
+let session = null;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LETTERS = "ABCDEFGH";
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+function cat(){ return catalogs.find(c => c.id === activeId) || catalogs[0]; }
+function prog(){ const id = cat().id; return progress[id] || (progress[id] = {}); }
+function status(qid){
+  const p = prog()[qid];
+  if(!p || !p.n) return "neu";
+  if(p.s >= 2) return "gelernt";
+  if(p.s === 0) return "falsch";
+  return "einmal";
+}
+function record(qid, ok){
+  const p = prog()[qid] || {n:0, s:0, f:0};
+  p.n++; if(ok){ p.s++; } else { p.s = 0; p.f++; }
+  prog()[qid] = p; store.set("progress", progress);
+}
+function counts(qs){
+  const c = {gelernt:0, einmal:0, falsch:0, neu:0};
+  qs.forEach(q => c[status(q.id)]++);
+  return c;
+}
+function meter(c, total){
+  const w = n => total ? (n/total*100) : 0;
+  return `<div class="meter" role="img" aria-label="${c.gelernt} gelernt, ${c.einmal} einmal richtig, ${c.falsch} falsch, ${c.neu} neu">
+    <i style="width:${w(c.gelernt)}%;background:var(--ok)"></i><i style="width:${w(c.einmal)}%;background:var(--warn)"></i><i style="width:${w(c.falsch)}%;background:var(--bad)"></i></div>`;
+}
+function toast(msg){
+  const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2400);
+}
+function dock(html){ $("#dock").hidden = !html; $("#dockInner").innerHTML = html || ""; }
+function setHeader(title, showHome){ $("#title").textContent = title; $("#homeBtn").hidden = !showHome; }
+
+/* ---------- Übersicht ---------- */
+function renderHome(){
+  stopTimer(); session = null;
+  setHeader("", false); dock("");
+  const c = cat(), qs = c.fragen, k = counts(qs), total = qs.length;
+  const pct = total ? Math.round(k.gelernt/total*100) : 0;
+  const kats = [...new Set(qs.map(q => q.kat || "Allgemein"))];
+  const fehler = qs.filter(q => status(q.id) === "falsch").length;
+  const offen = total - k.gelernt;
+  $("#app").innerHTML = `
+    <h1 class="largetitle">Prüfungstrainer</h1>
+    ${catalogs.length > 1 ? `<label class="field">Fragenkatalog<select id="catSel">${catalogs.map(x => `<option value="${esc(x.id)}" ${x.id===c.id?"selected":""}>${esc(x.name)} (${x.fragen.length})</option>`).join("")}</select></label>` : ""}
+    ${c.beispiel ? `<div class="notice"><b>Beispielkatalog.</b> Diese ${total} Fragen zeigen nur, wie die App funktioniert. Eure echten Prüfungsfragen ladet ihr unter „Katalog importieren“.</div>` : ""}
+    <section class="card stack">
+      <div class="row" style="justify-content:space-between">
+        <div><div class="eyebrow">Lernstand</div><div class="big">${pct}&thinsp;%</div></div>
+        <span class="pill ${pct>=90?"ok":pct>=50?"warn":"accent"}">${pct>=90?"Prüfungsreif":pct>=50?"Auf gutem Weg":"Am Anfang"}</span>
+      </div>
+      ${meter(k, total)}
+      <div class="legend">
+        <span style="--c:var(--ok)">${k.gelernt} gelernt</span>
+        <span style="--c:var(--warn)">${k.einmal} 1× richtig</span>
+        <span style="--c:var(--bad)">${k.falsch} falsch</span>
+        <span style="--c:var(--new)">${k.neu} neu</span>
+      </div>
+      <div class="small muted">Eine Frage gilt als gelernt, wenn du sie zweimal hintereinander richtig beantwortet hast.</div>
+    </section>
+    <section class="tiles">
+      <button class="tile primary" id="tLearn" type="button"><b>Lernen</b><span>${offen ? `${Math.min(offen,20)} offene Fragen` : "Alles gelernt, wiederholen"}</span></button>
+      <button class="tile" id="tExam" type="button"><b>Prüfung</b><span>${Math.min(settings.examCount,total)} Fragen, ${settings.passPct} % zum Bestehen</span></button>
+      <button class="tile" id="tFehler" type="button" ${fehler?"":"disabled"}><b>Fehler</b><span>${fehler ? `${fehler} Fragen wiederholen` : "Keine offenen Fehler"}</span></button>
+      <button class="tile" id="tImport" type="button"><b>Katalog</b><span>Importieren und verwalten</span></button>
+    </section>
+    <section>
+      <div class="sechead">Themenbereiche</div>
+      <div class="list">${kats.map(kn => { const kq = qs.filter(q => (q.kat||"Allgemein")===kn), kc = counts(kq);
+        return `<button class="cat" type="button" data-kat="${esc(kn)}"><div class="row"><span class="name">${esc(kn)}</span><span class="count">${kc.gelernt}/${kq.length}</span></div>${meter(kc, kq.length)}</button>`; }).join("")}</div>
+    </section>
+    <section>
+      <div class="sechead">Prüfungseinstellungen</div>
+      <div class="list">
+        <label class="setting" for="sCount"><span>Anzahl Fragen</span><input id="sCount" type="number" inputmode="numeric" min="1" max="200" value="${settings.examCount}"></label>
+        <label class="setting" for="sPass"><span>Bestehen ab %</span><input id="sPass" type="number" inputmode="numeric" min="1" max="100" value="${settings.passPct}"></label>
+        <label class="setting" for="sMin"><span>Zeitlimit in Minuten</span><input id="sMin" type="number" inputmode="numeric" min="0" max="240" value="${settings.minutes}"></label>
+      </div>
+      <div class="secfoot">0 Minuten bedeutet ohne Zeitlimit.</div>
+    </section>`;
+  const sel = $("#catSel"); if(sel) sel.onchange = e => { activeId = e.target.value; store.set("active", activeId); renderHome(); };
+  $("#tLearn").onclick = () => {
+    const order = {falsch:0, neu:1, einmal:2, gelernt:3};
+    let pool = qs.filter(q => status(q.id) !== "gelernt");
+    if(!pool.length) pool = qs;
+    pool = shuffle(pool).sort((a,b) => order[status(a.id)] - order[status(b.id)]).slice(0, 20);
+    startSession("lernen", pool, "Lernen");
+  };
+  $("#tExam").onclick = () => startSession("pruefung", shuffle(qs).slice(0, Math.min(settings.examCount, total)), "Prüfungssimulation");
+  $("#tFehler").onclick = () => startSession("lernen", shuffle(qs.filter(q => status(q.id) === "falsch")), "Fehler wiederholen");
+  $("#tImport").onclick = renderImport;
+  document.querySelectorAll(".cat").forEach(b => b.onclick = () => {
+    const kn = b.dataset.kat, order = {falsch:0, neu:1, einmal:2, gelernt:3};
+    const pool = shuffle(qs.filter(q => (q.kat||"Allgemein")===kn)).sort((a,b) => order[status(a.id)] - order[status(b.id)]);
+    startSession("lernen", pool, kn);
+  });
+  const saveS = () => {
+    settings.examCount = Math.max(1, parseInt($("#sCount").value) || 30);
+    settings.passPct = Math.min(100, Math.max(1, parseInt($("#sPass").value) || 80));
+    settings.minutes = Math.max(0, parseInt($("#sMin").value) || 0);
+    store.set("settings", settings);
+    $("#tExam span").textContent = `${Math.min(settings.examCount,total)} Fragen, ${settings.passPct} % zum Bestehen`;
+  };
+  ["#sCount","#sPass","#sMin"].forEach(s => $(s).onchange = saveS);
+}
+
+/* ---------- Lernen / Prüfung ---------- */
+let timerId = null;
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId = null; } }
+function startSession(mode, qs, label){
+  if(!qs.length){ toast("Keine Fragen in dieser Auswahl"); return; }
+  session = { mode, label, qs, idx:0, sel:{}, checked:{}, order:{}, start:Date.now() };
+  qs.forEach(q => session.order[q.id] = shuffle(q.antworten.map((_,i) => i)));
+  if(mode === "pruefung" && settings.minutes > 0){
+    session.end = Date.now() + settings.minutes*60000;
+    timerId = setInterval(() => { if(Date.now() >= session.end){ toast("Zeit abgelaufen"); finishExam(); } else updateTimer(); }, 1000);
+  }
+  renderQuestion();
+}
+function updateTimer(){
+  const el = $("#timer"); if(!el || !session.end) return;
+  const s = Math.max(0, Math.round((session.end - Date.now())/1000));
+  el.textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+}
+function isCorrect(q, sel){
+  const a = [...(sel||[])].sort().join(","), b = [...q.richtig].sort().join(",");
+  return a === b;
+}
+function renderQuestion(){
+  const S = session, q = S.qs[S.idx], exam = S.mode === "pruefung";
+  const sel = S.sel[q.id] || [], checked = !exam && S.checked[q.id];
+  const multi = q.richtig.length > 1;
+  setHeader(S.label, true);
+  const st = status(q.id);
+  const stPill = {neu:"<span class='pill new'>neu</span>", falsch:"<span class='pill bad'>zuletzt falsch</span>", einmal:"<span class='pill warn'>1× richtig</span>", gelernt:"<span class='pill ok'>gelernt</span>"}[st];
+  let fb = "";
+  if(checked){
+    const ok = isCorrect(q, sel);
+    fb = `<div class="feedback ${ok?"ok":"bad"}"><b>${ok?"Richtig":"Leider falsch"}</b>${q.erklaerung ? esc(q.erklaerung) : (ok ? "" : "Die richtigen Antworten sind grün markiert.")}</div>`;
+  }
+  $("#app").innerHTML = `
+    <div class="qhead"><span>Frage ${S.idx+1} von ${S.qs.length}</span>${exam && S.end ? `<span class="pill accent" id="timer"></span>` : (exam ? "" : stPill)}</div>
+    <div class="meter" style="height:4px"><i style="width:${(S.idx+1)/S.qs.length*100}%;background:var(--accent)"></i></div>
+    <section class="stack">
+      <div class="eyebrow">${q.nr ? `Frage ${esc(q.nr)} · ` : ""}${esc(q.kat || "Allgemein")}</div>
+      <div class="qtext">${esc(q.frage)}</div>
+      <div class="hint">${multi ? "Mehrere Antworten sind richtig." : "Eine Antwort ist richtig."}</div>
+    </section>
+    <div class="opts ${multi?"multi":""}">${S.order[q.id].map((oi, pos) => {
+      const isSel = sel.includes(oi), isRight = q.richtig.includes(oi);
+      const cls = ["opt", isSel?"sel":"", checked ? (isRight?"right":"wrong") : ""].join(" ");
+      return `<button class="${cls}" type="button" data-i="${oi}" ${checked?"disabled":""} aria-pressed="${isSel}"><span class="box">${LETTERS[pos]}</span><span>${esc(q.antworten[oi])}</span></button>`;
+    }).join("")}</div>
+    ${fb}
+    ${exam ? `<section class="card stack"><div class="eyebrow">Fragenübersicht</div><div class="grid-nav">${S.qs.map((x,i) => `<button type="button" data-go="${i}" class="${(S.sel[x.id]||[]).length?"done":""} ${i===S.idx?"cur":""}">${i+1}</button>`).join("")}</div></section>` : ""}`;
+  document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    const i = +b.dataset.i; let s = (S.sel[q.id] || []).slice();
+    if(multi){ s = s.includes(i) ? s.filter(x => x!==i) : [...s, i]; } else { s = [i]; }
+    S.sel[q.id] = s; renderQuestion();
+  });
+  document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { S.idx = +b.dataset.go; renderQuestion(); });
+  updateTimer();
+  const last = S.idx === S.qs.length - 1;
+  if(exam){
+    dock(`<button class="btn secondary narrow" id="prev" type="button" ${S.idx===0?"disabled":""}>Zurück</button>
+          <button class="btn" id="next" type="button">${last ? "Prüfung abgeben" : "Weiter"}</button>`);
+    $("#prev").onclick = () => { S.idx--; renderQuestion(); };
+    $("#next").onclick = () => last ? confirmFinish() : (S.idx++, renderQuestion());
+  } else if(!checked){
+    dock(`<button class="btn" id="check" type="button" ${sel.length?"":"disabled"}>Antwort prüfen</button>`);
+    $("#check").onclick = () => { S.checked[q.id] = true; record(q.id, isCorrect(q, S.sel[q.id])); renderQuestion(); };
+  } else {
+    dock(`<button class="btn" id="next" type="button">${last ? "Auswertung" : "Nächste Frage"}</button>`);
+    $("#next").onclick = () => last ? renderLearnResult() : (S.idx++, renderQuestion(), scrollTo(0,0));
+  }
+}
+function confirmFinish(){
+  const S = session, open = S.qs.filter(q => !(S.sel[q.id]||[]).length).length;
+  if(!open){ finishExam(); return; }
+  dock(`<button class="btn secondary" id="back" type="button">Weiter bearbeiten</button><button class="btn" id="go" type="button">Trotzdem abgeben</button>`);
+  toast(`${open} ${open===1?"Frage ist":"Fragen sind"} noch unbeantwortet`);
+  $("#back").onclick = renderQuestion; $("#go").onclick = finishExam;
+}
+function finishExam(){
+  stopTimer();
+  const S = session; let right = 0;
+  S.qs.forEach(q => { const ok = isCorrect(q, S.sel[q.id]); if(ok) right++; record(q.id, ok); });
+  const pct = Math.round(right / S.qs.length * 100), passed = pct >= settings.passPct;
+  const mins = Math.round((Date.now() - S.start)/60000);
+  setHeader("Auswertung", true);
+  $("#app").innerHTML = `
+    <section class="card verdict stack">
+      <span class="pill ${passed?"ok":"bad"}" style="align-self:center;font-size:.95rem">${passed?"Bestanden":"Nicht bestanden"}</span>
+      <div class="big">${right} / ${S.qs.length}</div>
+      <div class="muted">${pct} % richtig · nötig ${settings.passPct} % · ${mins} min</div>
+    </section>
+    <section class="card"><div class="eyebrow" style="margin-bottom:6px">Alle Fragen</div><div class="grid-nav">${S.qs.map((q,i) => `<button type="button" data-r="${i}" class="${isCorrect(q,S.sel[q.id])?"r":"f"}">${i+1}</button>`).join("")}</div></section>
+    <section class="card"><div class="eyebrow" style="margin-bottom:4px">Falsch beantwortet</div>
+      ${S.qs.filter(q => !isCorrect(q,S.sel[q.id])).map(q => reviewItem(q, S.sel[q.id])).join("") || `<p class="muted">Keine Fehler. Stark!</p>`}
+    </section>`;
+  document.querySelectorAll("[data-r]").forEach(b => b.onclick = () => {
+    const q = S.qs[+b.dataset.r]; const c = document.createElement("div");
+    toast(isCorrect(q,S.sel[q.id]) ? `Frage ${+b.dataset.r+1}: richtig` : `Frage ${+b.dataset.r+1}: falsch, siehe Liste`);
+  });
+  dock(`<button class="btn secondary" id="home" type="button">Übersicht</button><button class="btn" id="again" type="button">Neue Prüfung</button>`);
+  $("#home").onclick = renderHome;
+  $("#again").onclick = () => startSession("pruefung", shuffle(cat().fragen).slice(0, Math.min(settings.examCount, cat().fragen.length)), "Prüfungssimulation");
+  scrollTo(0,0);
+}
+function reviewItem(q, sel){
+  sel = sel || [];
+  return `<div class="review"><div class="eyebrow">${q.nr ? `Frage ${esc(q.nr)} · ` : ""}${esc(q.kat||"Allgemein")}</div><div style="font-weight:600">${esc(q.frage)}</div>
+    <div class="small">Richtig: ${q.richtig.map(i => `<b style="color:var(--ok)">${esc(q.antworten[i])}</b>`).join(", ")}</div>
+    <div class="small muted">Deine Antwort: ${sel.length ? sel.map(i => esc(q.antworten[i])).join(", ") : "keine"}</div>
+    ${q.erklaerung ? `<div class="small muted">${esc(q.erklaerung)}</div>` : ""}</div>`;
+}
+function renderLearnResult(){
+  const S = session, right = S.qs.filter(q => isCorrect(q, S.sel[q.id])).length;
+  setHeader("Auswertung", true);
+  const k = counts(cat().fragen);
+  $("#app").innerHTML = `
+    <section class="card verdict stack"><div class="eyebrow">${esc(S.label)}</div><div class="big">${right} / ${S.qs.length}</div><div class="muted">richtig beantwortet</div></section>
+    <section class="card stack"><div class="eyebrow">Gesamter Katalog</div>${meter(k, cat().fragen.length)}
+      <div class="legend"><span style="--c:var(--ok)">${k.gelernt} gelernt</span><span style="--c:var(--warn)">${k.einmal} 1× richtig</span><span style="--c:var(--bad)">${k.falsch} falsch</span><span style="--c:var(--new)">${k.neu} neu</span></div></section>`;
+  dock(`<button class="btn" id="home" type="button">Zur Übersicht</button>`);
+  $("#home").onclick = renderHome; scrollTo(0,0);
+}
+
+/* ---------- Import ---------- */
+const TEMPLATE = `Kategorie;Frage;Antwort A;Antwort B;Antwort C;Antwort D;Richtig;Erklärung
+Brennen und Löschen;Welche Brandklasse umfasst Metallbrände?;A;B;C;D;D;Brandklasse D: Metalle wie Magnesium oder Aluminium.
+Gerätekunde;Welche Schläuche sind Druckschläuche?;B-Schlauch;C-Schlauch;A-Saugschlauch;;A,B;`;
+
+function parseCSV(text){
+  const first = text.split(/\r?\n/)[0] || "";
+  const delim = (first.match(/;/g)||[]).length >= (first.match(/,/g)||[]).length ? ";" : (first.includes("\t") ? "\t" : ",");
+  const rows = []; let row = [], cell = "", q = false;
+  for(let i=0;i<text.length;i++){
+    const ch = text[i];
+    if(q){ if(ch === '"'){ if(text[i+1] === '"'){ cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if(ch === '"') q = true;
+    else if(ch === delim){ row.push(cell); cell = ""; }
+    else if(ch === "\n" || ch === "\r"){ if(ch === "\r" && text[i+1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += ch;
+  }
+  if(cell || row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim()));
+}
+function rowsToQuestions(rows){
+  const head = rows[0].map(h => h.trim().toLowerCase());
+  const fi = head.findIndex(h => /^frage/.test(h));
+  if(fi < 0) throw new Error("Die erste Zeile braucht Spaltenüberschriften, mindestens „Frage“, „Antwort A“ und „Richtig“.");
+  const ki = head.findIndex(h => /kategorie|thema|bereich|sachgebiet/.test(h));
+  const ri = head.findIndex(h => /richtig|lösung|loesung|korrekt/.test(h));
+  const ei = head.findIndex(h => /erkl|begründ|hinweis/.test(h));
+  const ai = head.map((h,i) => /^antwort|^[a-h]$/.test(h) ? i : -1).filter(i => i >= 0);
+  if(ri < 0 || ai.length < 2) throw new Error("Spalten „Richtig“ und mindestens zwei Antwortspalten fehlen.");
+  const out = [], errs = [];
+  rows.slice(1).forEach((r, n) => {
+    const frage = (r[fi]||"").trim(); if(!frage) return;
+    const antworten = [], map = {};
+    ai.forEach((col, pos) => { const t = (r[col]||"").trim(); if(t){ map[pos] = antworten.length; antworten.push(t); } });
+    const raw = (r[ri]||"").toUpperCase().replace(/\s/g,"");
+    const tokens = /^\d/.test(raw) ? raw.split(/[,;\/+]/).map(x => parseInt(x)-1) : raw.replace(/[^A-H]/g,"").split("").map(ch => LETTERS.indexOf(ch));
+    const richtig = [...new Set(tokens.filter(p => map[p] !== undefined).map(p => map[p]))];
+    if(antworten.length < 2 || !richtig.length){ errs.push(n+2); return; }
+    out.push({ id:"q"+(n+1)+"_"+hash(frage), kat:ki>=0 ? (r[ki]||"").trim() || "Allgemein" : "Allgemein", frage, antworten, richtig, erklaerung: ei>=0 ? (r[ei]||"").trim() : "" });
+  });
+  return {fragen:out, errs};
+}
+function hash(s){ let h = 0; for(const c of s) h = (h*31 + c.charCodeAt(0)) | 0; return (h>>>0).toString(36); }
+function parseJSON(text){
+  const d = JSON.parse(text);
+  if(d && Array.isArray(d.q) && d.kats){
+    return { id: d.id, name: d.name, errs: [], fragen: d.q.map(([nr, frage, antworten, richtig]) =>
+      ({ id: "gf"+nr, nr, kat: d.kats[nr.split(".")[0]] || "Allgemein", frage, antworten, richtig, erklaerung: "" })) };
+  }
+  const arr = Array.isArray(d) ? d : d.fragen;
+  if(!Array.isArray(arr)) throw new Error("JSON braucht eine Liste „fragen“.");
+  const errs = [];
+  const fragen = arr.map((q, n) => {
+    let richtig = q.richtig;
+    if(typeof richtig === "string") richtig = richtig.toUpperCase().replace(/[^A-H]/g,"").split("").map(c => LETTERS.indexOf(c));
+    if(typeof richtig === "number") richtig = [richtig];
+    if(!q.frage || !Array.isArray(q.antworten) || !Array.isArray(richtig) || !richtig.length){ errs.push(n+1); return null; }
+    return { id: q.id ? String(q.id) : "q"+(n+1)+"_"+hash(q.frage), kat: q.kat || q.kategorie || "Allgemein", frage: q.frage, antworten: q.antworten.map(String), richtig, erklaerung: q.erklaerung || "" };
+  }).filter(Boolean);
+  return {fragen, errs, name: d.name};
+}
+function renderImport(){
+  setHeader("Fragenkataloge", true);
+  const own = catalogs.filter(c => !c.builtin);
+  $("#app").innerHTML = `
+    <section class="card stack">
+      <h2>Katalog importieren</h2>
+      <p class="small muted" style="margin:0">Exportiere deinen Fragenkatalog aus Excel als <b>CSV (Trennzeichen-getrennt)</b> und wähle die Datei hier aus, oder füge den Inhalt unten ein. Die Fragen bleiben nur auf diesem Gerät gespeichert.</p>
+      <label class="field">Name des Katalogs<input id="iName" type="text" placeholder="z. B. Truppmann Teil 1"></label>
+      <label class="field">Datei (.csv oder .json)<input id="iFile" type="file" accept=".csv,.txt,.json,text/csv,application/json"></label>
+      <label class="field">oder Inhalt einfügen<textarea id="iText" placeholder="Kategorie;Frage;Antwort A;Antwort B;…"></textarea></label>
+      <button class="btn" id="iGo" type="button">Importieren</button>
+      <div id="iMsg" class="small"></div>
+    </section>
+    <section class="card stack">
+      <div class="eyebrow">Aufbau der CSV-Datei</div>
+      <p class="small" style="margin:0">Erste Zeile mit Spaltennamen. Beliebig viele Antwortspalten. In „Richtig“ stehen die Buchstaben der richtigen Antworten, bei mehreren z. B. <code>A,C</code>. „Kategorie“ und „Erklärung“ sind optional.</p>
+      <textarea id="tpl" readonly>${esc(TEMPLATE)}</textarea>
+      <button class="btn secondary" id="tplCopy" type="button">Vorlage kopieren</button>
+    </section>
+    <section class="card stack">
+      <div class="eyebrow">Deine Kataloge</div>
+      ${own.length ? own.map(c => `<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div style="min-width:0"><b>${esc(c.name)}</b><div class="small muted">${c.fragen.length} Fragen</div></div>
+          <div class="row" style="flex-wrap:nowrap"><button class="btn ghost" type="button" data-reset="${esc(c.id)}" style="width:auto">Fortschritt löschen</button><button class="btn ghost" type="button" data-del="${esc(c.id)}" style="width:auto">Entfernen</button></div></div>`).join("")
+        : `<p class="small muted" style="margin:0">Noch keine eigenen Kataloge. Bis dahin kannst du mit den Beispielfragen üben.</p>`}
+    </section>`;
+  dock(`<button class="btn secondary" id="home" type="button">Zur Übersicht</button>`);
+  $("#home").onclick = renderHome;
+  $("#iFile").onchange = e => { const f = e.target.files[0]; if(!f) return;
+    if(!$("#iName").value && !/\.json$/i.test(f.name)) $("#iName").value = f.name.replace(/\.[^.]+$/,"");
+    const r = new FileReader(); r.onload = () => { $("#iText").value = r.result; }; r.readAsText(f, "UTF-8"); };
+  $("#tplCopy").onclick = () => { navigator.clipboard?.writeText(TEMPLATE).then(() => toast("Vorlage kopiert"), () => { $("#tpl").select(); toast("Text markiert, bitte kopieren"); }) ?? $("#tpl").select(); };
+  $("#iGo").onclick = () => {
+    const text = $("#iText").value.trim(), msg = $("#iMsg");
+    if(!text){ msg.textContent = "Wähle eine Datei oder füge den Inhalt ein."; msg.style.color = "var(--bad)"; return; }
+    try{
+      const res = /^[\[{]/.test(text) ? parseJSON(text) : rowsToQuestions(parseCSV(text));
+      if(!res.fragen.length) throw new Error("Keine gültigen Fragen gefunden.");
+      const name = $("#iName").value.trim() || res.name || "Mein Katalog";
+      const id = res.id || "k_" + hash(name);
+      const existing = catalogs.findIndex(c => c.id === id);
+      const entry = {id, name, fragen: res.fragen};
+      if(existing >= 0) catalogs[existing] = entry; else catalogs.push(entry);
+      if(!store.set("catalogs", catalogs.filter(c => !c.builtin))){ throw new Error("Speichern fehlgeschlagen. Ist der private Modus aktiv?"); }
+      activeId = id; store.set("active", id);
+      toast(`${res.fragen.length} Fragen importiert`);
+      if(res.errs.length){ msg.style.color = "var(--warn)"; msg.textContent = `${res.fragen.length} Fragen importiert. Übersprungen (fehlende Antworten oder Lösung), Zeile: ${res.errs.slice(0,15).join(", ")}${res.errs.length>15?" …":""}`; }
+      else renderHome();
+    }catch(e){ msg.style.color = "var(--bad)"; msg.textContent = "Import fehlgeschlagen: " + e.message; }
+  };
+  document.querySelectorAll("[data-del]").forEach(b => {
+    let armed = false;
+    b.onclick = () => {
+      if(!armed){ armed = true; b.textContent = "Wirklich entfernen?"; return; }
+      catalogs = catalogs.filter(c => c.id !== b.dataset.del); delete progress[b.dataset.del];
+      store.set("catalogs", catalogs.filter(c => !c.builtin)); store.set("progress", progress);
+      if(activeId === b.dataset.del){ activeId = catalogs[0].id; store.set("active", activeId); }
+      toast("Katalog entfernt"); renderImport();
+    };
+  });
+  document.querySelectorAll("[data-reset]").forEach(b => {
+    let armed = false;
+    b.onclick = () => {
+      if(!armed){ armed = true; b.textContent = "Wirklich löschen?"; return; }
+      delete progress[b.dataset.reset]; store.set("progress", progress); toast("Fortschritt zurückgesetzt"); renderImport();
+    };
+  });
+}
+
+$("#homeBtn").onclick = () => {
+  if(session && session.mode === "pruefung" && !$("#homeBtn").dataset.armed && $("#title").textContent !== "Auswertung"){
+    $("#homeBtn").dataset.armed = "1"; $("#homeBtn").textContent = "Abbrechen?";
+    setTimeout(() => { delete $("#homeBtn").dataset.armed; $("#homeBtn").textContent = "Übersicht"; }, 3000); return;
+  }
+  delete $("#homeBtn").dataset.armed; $("#homeBtn").textContent = "Übersicht"; renderHome(); scrollTo(0,0);
+};
+function boot(){
+  catalogs = [SAMPLE, ...catalogs.filter(c => !c.builtin && c.id !== SAMPLE.id)];
+  if(!catalogs.some(c => c.id === activeId)) activeId = catalogs[catalogs.length - 1].id;
+  renderHome();
+}
+boot();
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>
