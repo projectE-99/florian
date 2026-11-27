@@ -219,7 +219,10 @@ function toast(msg){
   document.body.appendChild(t); setTimeout(() => t.remove(), 2400);
 }
 function dock(html){ $("#dock").hidden = !html; $("#dockInner").innerHTML = html || ""; }
-function setHeader(title, showHome){ $("#title").textContent = title; $("#homeBtn").hidden = !showHome; }
+function setHeader(title, showHome){
+  $("#title").textContent = title; $("#homeBtn").hidden = !showHome;
+  $("header.bar").hidden = !title && !showHome;
+}
 
 /* ---------- Übersicht ---------- */
 function renderHome(){

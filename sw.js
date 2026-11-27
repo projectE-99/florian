@@ -1,6 +1,6 @@
 // Offline-Speicher für den Florian Prüfungstrainer.
 // Bei jeder neuen App-Version die Versionsnummer erhöhen.
-const CACHE = "florian-v1";
+const CACHE = "florian-v2";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
